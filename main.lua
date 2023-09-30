@@ -1,13 +1,20 @@
 function love.load()
-	lib = require 'woowzlibbary'
+	lib = require 'woowzlibbary/woowzlibbary'
+	lib.InstallLibbary()
 	game = require 'gamelibbary'
 	gs = require 'gamescripts'
-end
-
-function love.update(dt)
 	
+	gs.StartGame({["MapSize"] = {10,10}})
 end
 
 function love.draw()
-	gs.StartGame({["MapSize"] = {10,10}})
+	lib.DrawAll()
+end
+
+function love.update(dt)
+	love.window.setTitle("GAME!!! ("..tostring(love.timer.getFPS()).." FPS)")
+end
+
+function love.quit()
+
 end

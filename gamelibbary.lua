@@ -1,7 +1,5 @@
-local lib = require 'woowzlibbary'
+local lib = require 'woowzlibbary/woowzlibbary'
 
 local game = {}
-
-game.test = lib.test
 
 return game

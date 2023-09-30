@@ -1,0 +1,141 @@
+local lib = {}
+
+function lib.InstallLibbary()
+	lib.Settings.PixelSize = lib.Settings.ObjSizes/20
+end
+
+lib.Version = "0.0.1A"
+
+lib.Draw = {}
+
+function lib.DrawAll()
+	for id, draw in pairs(lib.Draw) do
+		love.graphics.push()
+		if draw[1]["Color"] ~= nil then
+			love.graphics.setColor(draw[1]["Color"][1],draw[1]["Color"][2],draw[1]["Color"][3])
+		else
+			love.graphics.setColor(1,1,1)
+		end
+		
+		if draw[1]["Scale"] ~= nil then
+			love.graphics.scale(draw[1]["Scale"][1],draw[1]["Scale"][2])
+		else
+			love.graphics.scale(1,1)
+		end
+		
+		if draw[1]["Shader"] ~= nil then
+			love.graphics.setShader(draw[1]["Shader"])
+		else
+			love.graphics.setShader()
+		end
+		
+		if draw[1]["Type"] == lib.Enum.DrawObjectType.Draw then
+			love.graphics.draw(draw[2][1],draw[2][2],draw[2][3])
+		elseif draw[1]["Type"] == lib.Enum.DrawObjectType.Polygon then
+			love.graphics.polygon(draw[2][1],draw[2][2])
+		end
+		love.graphics.pop()
+	end
+end
+
+lib.Settings = {
+	ObjSizes = 50,
+	PixelSize = 0,
+	ID = 1
+}
+
+function lib.ID()
+	local id = lib.Settings.ID
+	lib.Settings.ID = lib.Settings.ID + 1
+	return lib.ToString(id)
+end
+
+lib.Enum = {
+	DrawObjectType = {Polygon = 1,Draw = 2},
+	PrintType = {Default = 1,Warning = 2,Error = 3} --Тип сообщения
+}
+
+lib.Code = {}
+
+function lib.Code.TableMultiply(t,i)
+	local result = {}
+	for _, j in pairs(t) do
+		table.insert(result,j*i)
+	end
+	return result
+end
+
+------------------------------------------------------------------------------------------
+
+function lib.DrawSprite(x,y,sprite,size) --Нарисовать спрайт
+	lib.Draw[lib.ID()] = {{["Type"] = lib.Enum.DrawObjectType.Draw,["Scale"] = size},{sprite,x*lib.Settings.ObjSizes,y*lib.Settings.ObjSizes}}
+end
+
+function lib.DrawPolygon(polygons,color,shader) --Нарисовать полигон
+	polygons = lib.Code.TableMultiply(polygons,lib.Settings.ObjSizes)
+	lib.Draw[lib.ID()] = {{["Type"] = lib.Enum.DrawObjectType.Polygon, ["Color"] = color, ["Shader"] = shader},{"fill",polygons}}
+end
+
+function lib.DrawQuad(x,y,color,size,shader) --Нарисовать квадрат
+	if size == nil then size = 1 end
+	lib.DrawPolygon({(x-1)*size,(y-1)*size, x*size,(y-1)*size, x*size,y*size, (x-1)*size,y*size},color,shader)
+end
+
+------------------------------------------------------------------------------------------
+
+function lib.StringEmpty(str)
+	return (str == nil or str == "")
+end
+
+function lib.ToString(object) --Конвертировать объект в строку
+	if object == nil then return "" end
+	return tostring(object)
+end
+
+function lib.FullPrint(trinttype,message,message1,message2,message3,message4,message5,message6,message7,message8,message9,message10,message11,message12,message13,message14,message15,message16) --Отправить сообщение в консоль и логи
+	local z,z1,z2,z3,z4,z5,z6,z7,z8,z9,z10,z11,z12,z13,z14,z15 = "","","","","","","","","","","","","","","",""
+	local m = lib.ToString(message)
+	local m1 = lib.ToString(message1)
+	local m2 = lib.ToString(message2)
+	local m3 = lib.ToString(message3)
+	local m4 = lib.ToString(message4)
+	local m5 = lib.ToString(message5)
+	local m6 = lib.ToString(message6)
+	local m7 = lib.ToString(message7)
+	local m8 = lib.ToString(message8)
+	local m9 = lib.ToString(message9)
+	local m10 = lib.ToString(message10)
+	local m11 = lib.ToString(message11)
+	local m12 = lib.ToString(message12) 
+	local m13 = lib.ToString(message13)
+	local m14 = lib.ToString(message14)
+	local m15 = lib.ToString(message15)
+	local m16 = lib.ToString(message16)
+	if not lib.StringEmpty(m) then z = " ; " end
+	if not lib.StringEmpty(m1) then z1 = " ; " end
+	if not lib.StringEmpty(m2) then z2 = " ; " end
+	if not lib.StringEmpty(m3) then z3 = " ; " end
+	if not lib.StringEmpty(m4) then z4 = " ; " end
+	if not lib.StringEmpty(m5) then z5 = " ; " end
+	if not lib.StringEmpty(m6) then z6 = " ; " end
+	if not lib.StringEmpty(m7) then z7 = " ; " end
+	if not lib.StringEmpty(m8) then z8 = " ; " end
+	if not lib.StringEmpty(m9) then z9 = " ; " end
+	if not lib.StringEmpty(m10) then z10 = " ; " end
+	if not lib.StringEmpty(m11) then z11 = " ; " end
+	if not lib.StringEmpty(m12) then z12 = " ; " end
+	if not lib.StringEmpty(m13) then z13 = " ; " end
+	if not lib.StringEmpty(m14) then z14 = " ; " end
+	if not lib.StringEmpty(m15) then z15 = " ; " end
+	if not lib.StringEmpty(m16) then z16 = " ; " end
+	
+	local result = m..z..m1..z1..m2..z2..m3..z3..m4..z4..m5..z5..m6..z6..m7..z7..m8..z8..m9..z9..m10..z10..m11..z11..m12..z12..m13..z13..m14..z14..m15..z15..m16
+	love.graphics.print(result)
+	print(result)
+end
+
+function lib.Print(message,message1,message2,message3,message4,message5,message6,message7,message8,message9,message10,message11,message12,message13,message14,message15,message16) --Отправить сообщение
+	lib.FullPrint(lib.Enum.PrintType.Default,message,message1,message2,message3,message4,message5,message6,message7,message8,message9,message10,message11,message12,message13,message14,message15,message16)
+end
+
+return lib
