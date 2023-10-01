@@ -2,35 +2,42 @@ local lib = {}
 
 function lib.InstallLibbary()
 	lib.Settings.PixelSize = lib.Settings.ObjSizes/20
+	lib.Settings.Pixel = ((50/20)*0.04)/2
 end
 
-lib.Version = "0.0.1A"
+lib.Version = "0.0.2A"
+
+lib.Keyboard = {}
+
+love.keypressed = function(key)
+	lib.Keyboard[key] = true
+end
+
+love.keyreleased = function(key)
+	lib.Keyboard[key] = false
+end
 
 lib.Draw = {}
 
 function lib.DrawAll()
 	for id, draw in pairs(lib.Draw) do
 		love.graphics.push()
+		love.graphics.translate(lib.Settings.CameraPosition[1],lib.Settings.CameraPosition[2])
+		
 		if draw[1]["Color"] ~= nil then
 			love.graphics.setColor(draw[1]["Color"][1],draw[1]["Color"][2],draw[1]["Color"][3])
-		else
-			love.graphics.setColor(1,1,1)
 		end
 		
 		if draw[1]["Scale"] ~= nil then
 			love.graphics.scale(draw[1]["Scale"][1],draw[1]["Scale"][2])
-		else
-			love.graphics.scale(1,1)
 		end
 		
 		if draw[1]["Shader"] ~= nil then
 			love.graphics.setShader(draw[1]["Shader"])
-		else
-			love.graphics.setShader()
 		end
 		
 		if draw[1]["Type"] == lib.Enum.DrawObjectType.Draw then
-			love.graphics.draw(draw[2][1],draw[2][2],draw[2][3])
+			love.graphics.draw(draw[2][1],draw[2][2],draw[2][3],0,lib.Settings.PixelSize,lib.Settings.PixelSize,0,0,0,0)
 		elseif draw[1]["Type"] == lib.Enum.DrawObjectType.Polygon then
 			love.graphics.polygon(draw[2][1],draw[2][2])
 		end
@@ -39,8 +46,10 @@ function lib.DrawAll()
 end
 
 lib.Settings = {
-	ObjSizes = 50,
+	ObjSizes = 30,
 	PixelSize = 0,
+	Pixel = 0,
+	CameraPosition = {0,0},
 	ID = 1
 }
 
@@ -66,9 +75,20 @@ function lib.Code.TableMultiply(t,i)
 end
 
 ------------------------------------------------------------------------------------------
+lib.Load = {}
+function lib.Load.Sprite(path)
+	local sprite = love.graphics.newImage(path)
+	sprite:setFilter("linear","nearest")
+	return sprite
+end
 
-function lib.DrawSprite(x,y,sprite,size) --Нарисовать спрайт
-	lib.Draw[lib.ID()] = {{["Type"] = lib.Enum.DrawObjectType.Draw,["Scale"] = size},{sprite,x*lib.Settings.ObjSizes,y*lib.Settings.ObjSizes}}
+------------------------------------------------------------------------------------------
+
+function lib.DrawSprite(x,y,sprite,size,shader) --Нарисовать спрайт
+	if size ~= nil then
+		size = lib.Code.TableMultiply(size,lib.Settings.PixelSize)
+	end
+	lib.Draw[lib.ID()] = {{["Type"] = lib.Enum.DrawObjectType.Draw,["Scale"] = size, ["Shader"] = shader},{sprite,x*lib.Settings.ObjSizes,y*lib.Settings.ObjSizes}}
 end
 
 function lib.DrawPolygon(polygons,color,shader) --Нарисовать полигон
@@ -130,7 +150,6 @@ function lib.FullPrint(trinttype,message,message1,message2,message3,message4,mes
 	if not lib.StringEmpty(m16) then z16 = " ; " end
 	
 	local result = m..z..m1..z1..m2..z2..m3..z3..m4..z4..m5..z5..m6..z6..m7..z7..m8..z8..m9..z9..m10..z10..m11..z11..m12..z12..m13..z13..m14..z14..m15..z15..m16
-	love.graphics.print(result)
 	print(result)
 end
 

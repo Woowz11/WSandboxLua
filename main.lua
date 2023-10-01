@@ -12,6 +12,7 @@ function love.draw()
 end
 
 function love.update(dt)
+	gs.Movement()
 	love.window.setTitle("GAME!!! ("..tostring(love.timer.getFPS()).." FPS)")
 end
 

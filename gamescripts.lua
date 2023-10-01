@@ -3,23 +3,48 @@ local game = require 'gamelibbary'
 
 local gs = {}
 
+gs.Settings = {
+	Camera = {
+		Speed = 3
+	}
+}
+
 gs.WorldInfo = {
 	Tiles = {}
 }
 
+function gs.Movement()
+	local camx,camy = 0,0
+	if lib.Keyboard["up"] then
+		camy = camy + 1
+	end
+	if lib.Keyboard["down"] then
+		camy = camy - 1
+	end
+	if lib.Keyboard["left"] then
+		camx = camx + 1
+	end
+	if lib.Keyboard["right"] then
+		camx = camx - 1
+	end
+	lib.Settings.CameraPosition = {lib.Settings.CameraPosition[1]+camx*gs.Settings.Camera.Speed,lib.Settings.CameraPosition[2]+camy*gs.Settings.Camera.Speed}
+end
+
 function gs.CreateTile(x,y)
 	local shader = love.graphics.newShader[[
-vec4 effect( vec4 color, Image texture, vec2 texture_coords, vec2 screen_coords ){
-  if(texture_coords.x > 0.5){
-    return vec4(1.0,0.0,0.0,1.0);
-  }
-  else
-  {
-    return vec4(0.0,0.0,1.0,1.0);
-  }
+	
+extern Image sprite;
+
+vec4 effect( vec4 color, Image mainsprite, vec2 uv, vec2 screen_coords ){
+	vec4 pixel = Texel(sprite,uv);
+	return pixel;
 }
+
 	]]
-	lib.DrawQuad(x-1,y-1,{1,1,1},1,shader)
+	shader:send("sprite",lib.Load.Sprite("test2.png"))
+	
+	lib.DrawSprite(x-(1+x*(lib.Settings.Pixel*2)),y-(1+(y*(lib.Settings.Pixel*2))),lib.Load.Sprite("test.png"),{1,1},shader)
+	
 	gs.WorldInfo.Tiles[lib.ToString(x)..","..lib.ToString(y)] = lib.ToString(x)..","..lib.ToString(y)
 end
 
