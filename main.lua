@@ -1,6 +1,6 @@
 function love.load()
 	lib = require 'woowzlibbary/woowzlibbary'
-	lib.InstallLibbary()
+	lib.InstallLibbary("resources/sprites","resources/shaders")
 	game = require 'gamelibbary'
 	gs = require 'gamescripts'
 	
