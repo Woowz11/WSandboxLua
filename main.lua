@@ -3,8 +3,9 @@ function love.load()
 	lib.InstallLibbary("resources/sprites","resources/shaders")
 	game = require 'gamelibbary'
 	gs = require 'gamescripts'
+	gs.Install()
 	
-	gs.StartGame({["MapSize"] = {10,10}})
+	gs.StartGame({["MapSize"] = {1,1}})
 end
 
 function love.draw()
@@ -12,8 +13,9 @@ function love.draw()
 end
 
 function love.update(dt)
-	gs.Movement()
-	love.window.setTitle("GAME!!! ("..tostring(love.timer.getFPS()).." FPS)")
+	gs.Movement(dt*66)
+	gs.PlayerMovement(dt*66)
+	love.window.setTitle("GAME! ("..tostring(love.timer.getFPS()).." FPS)")
 end
 
 function love.quit()

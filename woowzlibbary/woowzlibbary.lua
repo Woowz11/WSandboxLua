@@ -11,6 +11,18 @@ lib.Version = "0.0.2A"
 
 lib.Keyboard = {}
 
+lib.Mouse = {}
+
+lib.Mouse.Pressed = {}
+
+function love.mousepressed(x,y,b)
+	lib.Mouse.Pressed[b] = true
+end
+
+function love.mousereleased(x,y,b)
+	lib.Mouse.Pressed[b] = false
+end
+
 love.keypressed = function(key)
 	lib.Keyboard[key] = true
 end
@@ -86,6 +98,17 @@ function lib.Code.TableMultiply(t,i)
 		table.insert(result,j*i)
 	end
 	return result
+end
+
+function lib.MouseWorldPosition()
+	local mx,my = love.mouse.getPosition()
+	local scx,scy = love.window.getMode()
+	local sx,sy = (scx/800*32),(scy/600*32)
+	local z = (1/(lib.Settings.CameraZoom))
+	local x = ((mx/sx) - (lib.Settings.CameraPosition[1]/sx))*z
+	local y = ((my/sy) - (lib.Settings.CameraPosition[1]/sy))*z --ПОФИКСИТЬ ЭТУ ХУЙНЮ ПОГАНУЮ ОНА КРИВО РАБОТАЕТ С ЗУМОМ И ВОЗМОЖНО РАЗМЕРОМ ЭКРАНА
+	--print(x,lib.Settings.CameraZoom,lib.Settings.CameraPosition[1]/sx)
+	return x,y
 end
 
 ------------------------------------------------------------------------------------------
