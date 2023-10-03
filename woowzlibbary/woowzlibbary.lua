@@ -7,7 +7,7 @@ function lib.InstallLibbary(spritepath,shaderpath)
 	lib.Settings.Pixel = ((50/20)*0.08)/2
 end
 
-lib.Version = "0.0.2A"
+lib.Version = "0.0.3A"
 
 lib.Keyboard = {}
 
@@ -44,7 +44,9 @@ function lib.DrawAll()
 	for _,layer in pairs(layertable) do
 		local draw = newdraw[layer]
 		love.graphics.push()
-		love.graphics.scale(lib.Settings.CameraZoom,lib.Settings.CameraZoom)
+		--love.graphics.scale(lib.Settings.CameraZoom,lib.Settings.CameraZoom)
+		--local t,t1 = love.graphics.scale()
+		--print(t,t1)
 		love.graphics.translate(lib.Settings.CameraPosition[1],lib.Settings.CameraPosition[2])
 		
 		if draw[1]["Color"] ~= nil then
@@ -100,15 +102,21 @@ function lib.Code.TableMultiply(t,i)
 	return result
 end
 
+function WorldToScreen(wx,wy)
+	local x = wx*lib.Settings.CameraZoom+lib.Settings.CameraPosition[1]
+	local y = wy*lib.Settings.CameraZoom+lib.Settings.CameraPosition[2]
+	return x,y
+end
+function ScreenToWorld(sx,sy)
+	local x = (sx-lib.Settings.CameraPosition[1])/lib.Settings.CameraZoom
+	local y = (sy-lib.Settings.CameraPosition[2])/lib.Settings.CameraZoom
+	return x,y
+end
+
 function lib.MouseWorldPosition()
 	local mx,my = love.mouse.getPosition()
-	local scx,scy = love.window.getMode()
-	local sx,sy = (scx/800*32),(scy/600*32)
-	local z = (1/(lib.Settings.CameraZoom))
-	local x = ((mx/sx) - (lib.Settings.CameraPosition[1]/sx))*z
-	local y = ((my/sy) - (lib.Settings.CameraPosition[1]/sy))*z --ПОФИКСИТЬ ЭТУ ХУЙНЮ ПОГАНУЮ ОНА КРИВО РАБОТАЕТ С ЗУМОМ И ВОЗМОЖНО РАЗМЕРОМ ЭКРАНА
-	--print(x,lib.Settings.CameraZoom,lib.Settings.CameraPosition[1]/sx)
-	return x,y
+	local x,y = ScreenToWorld(mx,my) --ПОФИКСИТЬ ЭТО ВСЁ!!!
+	return x/32+1,y/32+1
 end
 
 ------------------------------------------------------------------------------------------
@@ -127,12 +135,16 @@ end
 
 ------------------------------------------------------------------------------------------
 
-function lib.DrawSprite(x,y,sprite,size,shader,layer) --Нарисовать спрайт
+function lib.DrawSprite(x,y,sprite,size,shader,layer,id) --Нарисовать спрайт
+	if id == nil then
+		id = lib.ID()
+	end
 	if size ~= nil then
 		size = lib.Code.TableMultiply(size,lib.Settings.PixelSize)
 	end
 	if layer == nil then layer = "0" end
-	lib.Draw[lib.ID()] = {{["Type"] = lib.Enum.DrawObjectType.Draw,["Layer"] = layer,["Scale"] = size, ["Shader"] = shader},{sprite,x*lib.Settings.ObjSizes,y*lib.Settings.ObjSizes}}
+	lib.Draw[id] = {{["Type"] = lib.Enum.DrawObjectType.Draw,["Layer"] = layer,["Scale"] = size, ["Shader"] = shader},{sprite,x*lib.Settings.ObjSizes,y*lib.Settings.ObjSizes}}
+	return id
 end
 
 function lib.DrawPolygon(polygons,color,shader) --Нарисовать полигон

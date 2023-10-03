@@ -4,8 +4,8 @@ function love.load()
 	game = require 'gamelibbary'
 	gs = require 'gamescripts'
 	gs.Install()
-	
-	gs.StartGame({["MapSize"] = {1,1}})
+	love.window.setMode(800,600)
+	gs.StartGame({["MapSize"] = {10,10}})
 end
 
 function love.draw()

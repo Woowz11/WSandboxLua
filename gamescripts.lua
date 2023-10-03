@@ -9,7 +9,7 @@ gs.Settings = {
 		ZoomSpeed = 0.02
 	},
 	Spawn = {
-		DefaultTiles = {"dirt","vacuum"}
+		DefaultTiles = {"empty","vacuum"}
 	}
 }
 
@@ -18,6 +18,15 @@ gs.WorldInfo = {
 }
 
 function gs.Install()
+	for tile, info in pairs(game.data.Tiles["Solid"]) do
+		game.data.Tiles["Solid"][tile]["Solid"] = true
+		game.data.Tiles["Solid"][tile]["ID"] = tile
+	end
+	for tile, info in pairs(game.data.Tiles["NotSolid"]) do
+		game.data.Tiles["NotSolid"][tile]["Solid"] = false
+		game.data.Tiles["NotSolid"][tile]["ID"] = tile
+	end
+
 	gs.Settings.Spawn.DefaultTiles[1] = game.GetTileInfo(true,gs.Settings.Spawn.DefaultTiles[1])
 	gs.Settings.Spawn.DefaultTiles[2] = game.GetTileInfo(false,gs.Settings.Spawn.DefaultTiles[2])
 end
@@ -32,10 +41,6 @@ local function Zoom(i)
 	local zoom = 1
 	local camx,camy = 0,0
 	zoom = zoom + i*gs.Settings.Camera.ZoomSpeed
-	--local w = love.graphics.getWidth() / 2 / (lib.Settings.CameraZoom*love.graphics.getWidth())
-	--local h = love.graphics.getHeight() / 2 / (lib.Settings.CameraZoom*love.graphics.getHeight())
-	--camx = camx + () --camx - w
-	--camy = math.floor((mousey-((mousey-camy)/lib.Settings.CameraZoom)*(lib.Settings.CameraZoom*zoom))+0.5)  --camy - h
 	UpdateCamera(camx,camy,zoom)
 end
 
@@ -48,6 +53,10 @@ end
 function gs.PlayerMovement(dt)
 	if lib.Mouse.Pressed[1] then
 		x, y = lib.MouseWorldPosition()
+		game.SetTile(x,y,game.GetTileInfo(true,"dirt"))
+	elseif lib.Mouse.Pressed[2] then
+		x, y = lib.MouseWorldPosition()
+		print(game.GetTileFromPos(x,y)["Name"])
 	end
 end
 
@@ -89,13 +98,13 @@ end
 
 function gs.CreateTile(x,y)
 	local solid, notsolid = gs.Settings.Spawn.DefaultTiles[1],gs.Settings.Spawn.DefaultTiles[2]
-	lib.DrawSprite(x-(1+x*(lib.Settings.Pixel*2)),y-(1+(y*(lib.Settings.Pixel*2))),lib.Load.Sprite("base.png"),{1,1},gs.CreateTileShader(x,y,notsolid["Texture"]["Sprite"][1]..".png",notsolid["Texture"]["Alpha"]..".png",0.25),math.random(101,200))
+	local id1 = lib.DrawSprite(x-(1+x*(lib.Settings.Pixel*2)),y-(1+(y*(lib.Settings.Pixel*2))),lib.Load.Sprite("base.png"),{1,1},gs.CreateTileShader(x,y,notsolid["Texture"]["Sprite"][1]..".png",notsolid["Texture"]["Alpha"]..".png",0.25),math.random(101,200))
 
-	lib.DrawSprite(x-(1+x*(lib.Settings.Pixel*2)),y-(1+(y*(lib.Settings.Pixel*2))),lib.Load.Sprite("base.png"),{1,1},gs.CreateTileShader(x,y,solid["Texture"]["Sprite"][1]..".png",solid["Texture"]["Alpha"]..".png",1),math.random(0,100))
+	local id2 = lib.DrawSprite(x-(1+x*(lib.Settings.Pixel*2)),y-(1+(y*(lib.Settings.Pixel*2))),lib.Load.Sprite("base.png"),{1,1},gs.CreateTileShader(x,y,solid["Texture"]["Sprite"][1]..".png",solid["Texture"]["Alpha"]..".png",1),math.random(0,100))
 	
-	lib.DrawSprite(x-(1+x*(lib.Settings.Pixel*2)),y-(1+(y*(lib.Settings.Pixel*2))),lib.Load.Sprite("base.png"),{1,1},gs.CreateTileShader(x,y,notsolid["Texture"]["Sprite"][1]..".png",notsolid["Texture"]["Alpha"]..".png",1),math.random(-100,-1))
+	local id3 = lib.DrawSprite(x-(1+x*(lib.Settings.Pixel*2)),y-(1+(y*(lib.Settings.Pixel*2))),lib.Load.Sprite("base.png"),{1,1},gs.CreateTileShader(x,y,notsolid["Texture"]["Sprite"][1]..".png",notsolid["Texture"]["Alpha"]..".png",1),math.random(-100,-1))
 	
-	gs.WorldInfo.Tiles[lib.ToString(x)..","..lib.ToString(y)] = {solid,notsolid}
+	gs.WorldInfo.Tiles[lib.ToString(x)..","..lib.ToString(y)] = {solid,notsolid,{id1,id2,id3}}
 end
 
 function gs.StartGame(GameStartSettings)
